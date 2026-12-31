@@ -1,3 +1,4 @@
+from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
@@ -31,7 +32,7 @@ class ExportTests(unittest.TestCase):
           INSERT INTO NoteBook VALUES ('f1','学习'), ('f2','学习');
         """)
     def sql(self, text, params=None):
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn, conn:
             if params is None:
                 conn.executescript(text)
             else:
