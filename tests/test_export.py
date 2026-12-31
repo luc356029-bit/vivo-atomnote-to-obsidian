@@ -47,11 +47,11 @@ class ExportTests(unittest.TestCase):
     def export(self, **kw):
         return app.export_notes(self.data,self.database,self.out,**kw)
     def manifest(self):
-        return json.loads((self.out/app.MANIFEST).read_text())
+        return json.loads((self.out/app.MANIFEST).read_text(encoding="utf-8"))
     def record(self, ident):
         return self.manifest()["files"][ident]
     def content(self, ident):
-        return (self.out/self.record(ident)["path"]).read_text()
+        return (self.out/self.record(ident)["path"]).read_text(encoding="utf-8")
     def snapshot(self):
         return {p.relative_to(self.out).as_posix():(p.read_bytes(),p.stat().st_mtime_ns)
                 for p in self.out.rglob("*") if p.is_file()}
@@ -111,17 +111,17 @@ class ExportTests(unittest.TestCase):
         self.assertNotIn("![[",self.content("note:a"))
     def test_legacy_directory_preserved(self):
         self.out.mkdir()
-        (self.out/"legacy.md").write_text("legacy")
+        (self.out/"legacy.md").write_text("legacy", encoding="utf-8")
         self.note("a","一","<p>甲</p>")
         with self.assertRaises(ValueError): self.export()
-        self.assertEqual((self.out/"legacy.md").read_text(),"legacy")
+        self.assertEqual((self.out/"legacy.md").read_text(encoding="utf-8"),"legacy")
     def test_edited_file_not_overwritten(self):
         self.note("a","一","<p>甲</p>")
         self.export()
         p=self.out/self.record("note:a")["path"]
-        p.write_text("manual edits")
+        p.write_text("manual edits", encoding="utf-8")
         with self.assertRaises(ValueError): self.export()
-        self.assertEqual(p.read_text(),"manual edits")
+        self.assertEqual(p.read_text(encoding="utf-8"),"manual edits")
     def test_invalid_database_and_empty_source_preserve(self):
         self.note("a","一","<p>甲</p>")
         self.export()
@@ -178,10 +178,10 @@ class ExportTests(unittest.TestCase):
     def test_lock_blocks_concurrent_execution(self):
         self.note("a","一","<p>甲</p>")
         lock=self.out.parent/(".out.vivo-export.lock")
-        lock.write_text("123")
+        lock.write_text("123", encoding="utf-8")
         with self.assertRaises(ValueError): self.export()
         self.assertFalse(self.out.exists())
-        self.assertEqual(lock.read_text(),"123")
+        self.assertEqual(lock.read_text(encoding="utf-8"),"123")
 
     def test_case_only_rename_does_not_conflict(self):
         self.note("a","Demo","<p>甲</p>")
@@ -197,7 +197,7 @@ class ExportTests(unittest.TestCase):
         self.export()
         corrupt=self.manifest()
         corrupt["files"]["note:a"]["path"]="../outside.md"
-        (self.out/app.MANIFEST).write_text(json.dumps(corrupt))
+        (self.out/app.MANIFEST).write_text(json.dumps(corrupt), encoding="utf-8")
         before=self.snapshot()
         with self.assertRaises(ValueError): self.export()
         self.assertEqual(before,self.snapshot())
@@ -207,7 +207,7 @@ class ExportTests(unittest.TestCase):
         self.note("a","一","<p>甲</p>")
         r=subprocess.run([sys.executable,str(Path(app.__file__)), "--data",str(self.data),
                           "--database",str(self.database),"--output",str(self.out)],
-                         capture_output=True,text=True)
+                         capture_output=True,text=True,encoding="utf-8")
         self.assertEqual(r.returncode,0,r.stderr)
         self.assertIn("导出完成",r.stdout)
         self.assertEqual(self.content("note:a").strip(),"甲")
