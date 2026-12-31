@@ -109,6 +109,17 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(report["missing_attachments"],1)
         self.assertIn("图片附件缺失",self.content("note:a"))
         self.assertNotIn("![[",self.content("note:a"))
+    def test_missing_cache_preserves_previously_valid_attachment(self):
+        self.note("a","图","<vnote-image guid='img' filename='same.png'/>")
+        self.resource("img","a","same.png",b"first")
+        self.export()
+        before=self.snapshot()
+        (self.resources/"img"/"hash"/"same.png").unlink()
+        report=self.export()
+        self.assertEqual(report["missing_attachments"],1)
+        self.assertTrue(report["warnings"])
+        self.assertEqual(before,self.snapshot())
+
     def test_legacy_directory_preserved(self):
         self.out.mkdir()
         (self.out/"legacy.md").write_text("legacy", encoding="utf-8")
