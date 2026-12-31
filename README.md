@@ -17,7 +17,7 @@
 
 ### Python 运行（V2）
 
-Windows 10/11，Python 3.9 及以上，无需安装第三方库。下载本仓库源码后，在目录中运行：
+Windows 10/11，推荐 Python 3.12，无需安装第三方库。下载本仓库源码后，在目录中运行：
 
 ```bash
 python vivo_to_obsidian.py
@@ -43,7 +43,7 @@ python vivo_to_obsidian.py --data "$env:APPDATA\pcsuite\data" --database "$env:A
 
 ### Windows 可执行程序
 
-[旧版 Releases](../../releases) 中的 exe 是 V1，仍可用于一次性导出，**不具备 V2 的增量与校验功能**。V2 可执行文件由同一份源码构建；构建方法见 [build_windows.cmd](build_windows.cmd)。新版本在 Windows 验证后再使用对应的构建产物，不将旧 exe 标为 V2。自行构建时先运行 `python -m pip install pyinstaller`，再执行 `build_windows.cmd`。
+[Releases](../../releases) 下载标为 V2 的 exe（发布时由 GitHub Actions 在 Windows 构建并验证），双击运行。若 V2 尚未出现，请先用上面的 Python 方式。V1 的旧 exe 仍可用于一次性导出，但不具有 V2 的增量与校验功能。自行构建时先运行 `python -m pip install pyinstaller`，再执行 `build_windows.cmd`。
 
 ## 导出效果
 
