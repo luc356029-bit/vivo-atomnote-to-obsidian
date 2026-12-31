@@ -41,7 +41,8 @@ jobs:
           path: dist/vivo-atomnote-to-obsidian-v2.exe
 
   release-v2:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'V2: publish verified exporter'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'V2: publish verified exporter'
     needs: windows-exe
     runs-on: ubuntu-latest
     permissions:
