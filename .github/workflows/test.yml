@@ -1,0 +1,40 @@
+name: Test and build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.9', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+  windows-exe:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyinstaller
+      - run: cmd /c build_windows.cmd
+      - run: |
+          python examples/make_demo.py demo-backup
+          & ".\dist\vivo-atomnote-to-obsidian-v2.exe" --data demo-backup/data --database demo-backup/database --output demo-vault
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ".\dist\vivo-atomnote-to-obsidian-v2.exe" --data demo-backup/data --database demo-backup/database --output demo-vault
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vivo-atomnote-to-obsidian-v2-windows
+          path: dist/vivo-atomnote-to-obsidian-v2.exe
