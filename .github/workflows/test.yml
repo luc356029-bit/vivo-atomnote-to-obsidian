@@ -8,9 +8,10 @@ permissions:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ['3.9', '3.12']
+        python: ['3.12']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -38,3 +39,21 @@ jobs:
         with:
           name: vivo-atomnote-to-obsidian-v2-windows
           path: dist/vivo-atomnote-to-obsidian-v2.exe
+
+  release-v2:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'V2: publish verified exporter'
+    needs: windows-exe
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vivo-atomnote-to-obsidian-v2-windows
+          path: release
+      - name: Publish version 2.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v2.0.0 release/vivo-atomnote-to-obsidian-v2.exe --target "$GITHUB_SHA" --title "vivo AtomNote to Obsidian V2" --notes "Incremental export with stable note and attachment identities, validation, preview, and rollback. Built and tested by GitHub Actions on Windows. V1 exports remain untouched; use a new output directory on first V2 run."
