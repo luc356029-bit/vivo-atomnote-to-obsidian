@@ -216,3 +216,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Keep generated/private exports and source databases out of this code repository
+/demo-backup/
+/demo-vault/
+/obsidian转换结果/
+.vivo-export.json
+.vivo-retired/
+.vivo-stage-*/
+*.vivo-export.lock
+NoteSync.db*
