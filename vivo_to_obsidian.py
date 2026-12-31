@@ -628,6 +628,9 @@ def get_desktop_path():
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     args = argparse.ArgumentParser(description="vivo 原子笔记 → Obsidian V2")
     args.add_argument("--data", type=Path, help="vivo data 文件夹")
     args.add_argument("--database", type=Path, help="vivo database 文件夹")
