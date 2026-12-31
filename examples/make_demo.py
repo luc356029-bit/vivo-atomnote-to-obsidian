@@ -1,5 +1,6 @@
 """生成完全虚构的本地测试备份，不需要 vivo 设备。"""
 import argparse
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 import struct
@@ -20,7 +21,7 @@ def make_demo(root):
         raise FileExistsError("示例目录必须尚不存在")
     db_dir=root/"database"
     db_dir.mkdir(parents=True)
-    with sqlite3.connect(db_dir/"NoteSync.db") as c:
+    with closing(sqlite3.connect(db_dir/"NoteSync.db")) as c, c:
         c.executescript("""
             CREATE TABLE NoteBook(guid TEXT, nameNew TEXT);
             CREATE TABLE Resource(guid TEXT, noteGuid TEXT, name TEXT, mime TEXT);
