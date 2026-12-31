@@ -447,7 +447,10 @@ def _export_notes(data_dir, database_dir, output_dir, *, dry_run=False):
     planned = {}
     final = dict(old_files)  # missing source rows are retained, never silently deleted
     present_ids = set()
-    paths = {}
+    # A missing cache file should not degrade an already verified export.
+    paths = {ident.split(":", 1)[1]: rec["path"]
+             for ident, rec in old_files.items()
+             if ident.startswith("resource:") and safe_path(output, rec["path"]).is_file()}
 
     def assign(ident, base):
         previous = old_files.get(ident)
@@ -461,6 +464,8 @@ def _export_notes(data_dir, database_dir, output_dir, *, dry_run=False):
         src = source_resource(resource_dir, guid, name)
         if not src:
             report["missing_attachments"] += 1
+            if guid in paths:
+                report["warnings"].append(f"附件 {guid} 源文件缺失；保留上次已核验的副本。")
             continue
         stem, ext = os.path.splitext(name or src.name)
         base = "attachments/" + sanitize_filename(stem, 80) + (("." + sanitize_filename(ext[1:], 12)) if ext else "")
